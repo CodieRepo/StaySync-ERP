@@ -1,124 +1,112 @@
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
-import { updateRoomStatus } from "@/app/actions/rooms";
-import CheckInModal from "./_components/CheckInModal";
-import CheckOutModal from "./_components/CheckOutModal";
-
-type RoomBooking = {
-  id: number;
-  status: string;
-};
-
-type Room = {
-  id: number;
-  room_number: string;
-  type: string;
-  status: "Available" | "Occupied" | "Dirty" | string;
-  bookings: RoomBooking[] | null;
-};
+import { ArrowRight, BrushCleaning, Sparkles } from "lucide-react";
+import MetricCards from "./_components/MetricCards";
+import RecentBookings from "./_components/RecentBookings";
+import RoomsGrid from "./_components/RoomsGrid";
+import { getDashboardOverview } from "@/lib/dashboard";
 
 export default async function DashboardPage() {
-  const supabase = await createClient();
+  const { viewer, hotelName, rooms, recentBookings, metrics } =
+    await getDashboardOverview();
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    redirect("/login");
-  }
-
-  const [{ data: rooms, error: roomsError }, { data: profile }] =
-    await Promise.all([
-      supabase
-        .from("rooms")
-        .select("*, bookings(id, status)")
-        .order("room_number", { ascending: true }),
-      supabase.from("profiles").select("role").eq("id", user.id).single(),
-    ]);
-
-  if (roomsError) {
-    console.error("Failed to load rooms:", roomsError);
-    return (
-      <div className="mx-auto max-w-2xl p-8">
-        <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
-          Failed to load rooms. Please refresh and try again.
-        </div>
-      </div>
-    );
-  }
-
-  const processedRooms: Room[] = (rooms ?? []).map((room: Room) => ({
-    ...room,
-    bookings: (room.bookings ?? []).filter(
-      (booking) => booking.status === "Active",
-    ),
-  }));
+  const dirtyRooms = rooms.filter((room) => room.status === "Dirty");
+  const occupiedRooms = rooms.filter((room) => room.status === "Occupied");
 
   return (
-    <div className="mx-auto max-w-6xl p-8 font-sans">
-      <div className="mb-8 flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-gray-800">
-          Room Status Dashboard
-        </h1>
-        <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-semibold uppercase tracking-wide text-blue-800">
-          Role: {profile?.role || "Unknown"}
-        </span>
-      </div>
+    <div className="space-y-6">
+      <section className="grid gap-4 xl:grid-cols-[1.5fr_0.9fr]">
+        <div className="rounded-2xl border border-slate-200 bg-slate-950 p-6 text-white shadow-lg shadow-slate-300/30">
+          <p className="text-sm font-semibold uppercase tracking-[0.35em] text-sky-300">
+            Presentation dashboard
+          </p>
+          <h1 className="mt-3 text-3xl font-bold">
+            {viewer.role === "cleaner"
+              ? "Housekeeping room status"
+              : `${hotelName} operations overview`}
+          </h1>
+          <p className="mt-3 max-w-2xl text-sm text-slate-300">
+            {viewer.role === "cleaner"
+              ? "Focus on dirty rooms first, confirm room readiness, and keep housekeeping moving smoothly for the next arrivals."
+              : "Track live room availability, current guests, and front-desk activity from a polished admin view built for tomorrow’s demo."}
+          </p>
+        </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:grid-cols-4">
-        {processedRooms.map((room) => (
-          <div
-            key={room.id}
-            className="flex flex-col justify-between rounded-xl border border-gray-100 bg-white p-6 shadow-sm transition-shadow hover:shadow-md"
-          >
-            <div>
-              <div className="mb-4 flex items-start justify-between">
-                <h2 className="text-2xl font-bold text-gray-800">
-                  Room {room.room_number}
-                </h2>
-                <span
-                  className={`rounded-md px-2 py-1 text-xs font-bold ${
-                    room.status === "Available"
-                      ? "bg-green-100 text-green-700"
-                      : room.status === "Occupied"
-                        ? "bg-red-100 text-red-700"
-                        : room.status === "Dirty"
-                          ? "bg-yellow-100 text-yellow-800"
-                          : "bg-gray-100 text-gray-700"
-                  }`}
-                >
-                  {room.status}
-                </span>
-              </div>
-              <p className="text-sm font-medium text-gray-500">{room.type}</p>
-            </div>
-
-            {profile?.role === "cleaner" && room.status === "Dirty" && (
-              <form
-                action={async () => {
-                  "use server";
-                  await updateRoomStatus(room.id, "Available");
-                }}
-                className="mt-6"
-              >
-                <button
-                  type="submit"
-                  className="w-full rounded-lg bg-green-500 px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-green-600"
-                >
-                  Mark as Cleaned
-                </button>
-              </form>
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/60">
+          <div className="mb-4 inline-flex rounded-xl bg-amber-50 p-2 text-amber-700">
+            {viewer.role === "cleaner" ? (
+              <BrushCleaning className="h-5 w-5" />
+            ) : (
+              <Sparkles className="h-5 w-5" />
             )}
-
-            {(profile?.role === "receptionist" || profile?.role === "admin") &&
-              room.status === "Available" && <CheckInModal room={room} />}
-
-            {(profile?.role === "receptionist" || profile?.role === "admin") &&
-              room.status === "Occupied" && <CheckOutModal room={room} />}
           </div>
-        ))}
-      </div>
+          <h2 className="text-lg font-semibold text-slate-900">
+            Today&apos;s focus
+          </h2>
+          <div className="mt-4 space-y-3 text-sm text-slate-600">
+            <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
+              <span>Occupied rooms</span>
+              <span className="font-semibold text-slate-900">
+                {occupiedRooms.length}
+              </span>
+            </div>
+            <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
+              <span>Dirty rooms</span>
+              <span className="font-semibold text-slate-900">
+                {dirtyRooms.length}
+              </span>
+            </div>
+            <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2">
+              <span>Recent bookings</span>
+              <span className="font-semibold text-slate-900">
+                {recentBookings.length}
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <MetricCards metrics={metrics} />
+
+      {viewer.role === "cleaner" ? (
+        <RoomsGrid
+          rooms={dirtyRooms}
+          role={viewer.role}
+          title="Cleaning queue"
+          description="Dirty rooms are prioritized here so housekeeping can move them back to Available quickly."
+        />
+      ) : (
+        <div className="grid gap-6 2xl:grid-cols-[1.35fr_0.9fr]">
+          <RoomsGrid
+            rooms={rooms}
+            role={viewer.role}
+            title="Live room board"
+            description="Available rooms can be checked in instantly, while occupied rooms surface guest and stay details for the front desk."
+          />
+
+          <div className="space-y-6">
+            <RecentBookings bookings={recentBookings} />
+
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/60">
+              <div className="mb-3 flex items-center gap-2 text-slate-900">
+                <ArrowRight className="h-4 w-4 text-sky-600" />
+                <h2 className="text-lg font-semibold">Demo talking points</h2>
+              </div>
+              <ul className="space-y-3 text-sm text-slate-600">
+                <li>
+                  • Check in a guest to any available room from the room board.
+                </li>
+                <li>
+                  • Check out an occupied room and show it move into the
+                  cleaning queue.
+                </li>
+                <li>
+                  • Open Bookings and Guests from the sidebar to review current
+                  activity.
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

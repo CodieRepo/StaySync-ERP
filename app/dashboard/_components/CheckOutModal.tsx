@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRightLeft, CircleAlert, X } from "lucide-react";
 import { useState } from "react";
 import { checkOutGuest } from "@/app/actions/bookings";
 
@@ -34,9 +35,11 @@ export default function CheckOutModal({ room }: { room: Room }) {
 
       await checkOutGuest(room.id, activeBooking.id);
       setIsOpen(false);
-    } catch (error: unknown) {
+    } catch (caughtError: unknown) {
       setError(
-        error instanceof Error ? error.message : "Failed to check out guest.",
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Failed to check out guest.",
       );
     } finally {
       setIsLoading(false);
@@ -47,45 +50,59 @@ export default function CheckOutModal({ room }: { room: Room }) {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="mt-6 w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm"
+        className="w-full rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amber-600"
       >
         Check Out Guest
       </button>
 
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-sm relative text-center">
+      {isOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-left shadow-2xl">
             <button
               onClick={() => setIsOpen(false)}
-              className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+              className="absolute right-4 top-4 rounded-full p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
             >
-              ✕
+              <X className="h-4 w-4" />
             </button>
-            <h2 className="text-xl font-bold mb-4 text-gray-800">
-              Check-Out Confirmation
+
+            <div className="mb-5 inline-flex rounded-xl bg-amber-50 p-2 text-amber-700">
+              <ArrowRightLeft className="h-5 w-5" />
+            </div>
+            <h2 className="text-2xl font-bold text-slate-900">
+              Confirm check-out
             </h2>
-
-            {error && (
-              <div className="bg-red-100 text-red-700 p-2 rounded mb-4 text-sm">
-                {error}
-              </div>
-            )}
-
-            <p className="text-gray-600 mb-6">
-              Are you sure you want to check out Room {room.room_number}? This
-              will mark the room as &quot;Dirty&quot;.
+            <p className="mt-2 text-sm text-slate-600">
+              Room {room.room_number} will move to{" "}
+              <span className="font-semibold text-slate-900">Dirty</span> so
+              housekeeping can prepare it for the next guest.
             </p>
 
-            <button
-              onClick={handleCheckOut}
-              disabled={isLoading}
-              className="w-full p-3 font-bold text-white bg-orange-600 hover:bg-orange-700 rounded-lg transition-colors disabled:opacity-50"
-            >
-              {isLoading ? "Processing..." : "Confirm Check-Out"}
-            </button>
+            {error ? (
+              <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+                <CircleAlert className="mt-0.5 h-4 w-4" />
+                <span>{error}</span>
+              </div>
+            ) : null}
+
+            <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleCheckOut}
+                disabled={isLoading}
+                className="rounded-xl bg-amber-500 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {isLoading ? "Checking out..." : "Confirm check-out"}
+              </button>
+            </div>
           </div>
         </div>
-      )}
+      ) : null}
     </>
   );
 }

@@ -10,12 +10,23 @@
   --foreground: #f8fafc;
 }
 
+* {
+  box-sizing: border-box;
+}
+
 html {
   background-color: var(--background);
 }
 
 body {
   min-height: 100vh;
-  background-color: var(--background);
+  background:
+    radial-gradient(circle at top, rgba(224, 242, 254, 0.65), transparent 40%),
+    var(--background);
   color: var(--foreground);
+}
+
+::selection {
+  background: #bae6fd;
+  color: #0f172a;
 }

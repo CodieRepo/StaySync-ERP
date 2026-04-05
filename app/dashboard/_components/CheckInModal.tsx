@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { CalendarDays, Phone, UserRound, X } from "lucide-react";
+import { useMemo, useState } from "react";
 import { checkInGuest } from "@/app/actions/bookings";
 
 type Room = {
@@ -13,6 +14,17 @@ export default function CheckInModal({ room }: { room: Room }) {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
 
+  const { today, tomorrow } = useMemo(() => {
+    const base = new Date();
+    const next = new Date(base);
+    next.setDate(base.getDate() + 1);
+
+    return {
+      today: base.toISOString().split("T")[0],
+      tomorrow: next.toISOString().split("T")[0],
+    };
+  }, []);
+
   async function handleSubmit(formData: FormData) {
     setIsLoading(true);
     setError(null);
@@ -20,9 +32,11 @@ export default function CheckInModal({ room }: { room: Room }) {
     try {
       await checkInGuest(formData);
       setIsOpen(false);
-    } catch (error: unknown) {
+    } catch (caughtError: unknown) {
       setError(
-        error instanceof Error ? error.message : "Failed to check in guest.",
+        caughtError instanceof Error
+          ? caughtError.message
+          : "Failed to check in guest.",
       );
     } finally {
       setIsLoading(false);
@@ -33,95 +47,121 @@ export default function CheckInModal({ room }: { room: Room }) {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="mt-6 w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg transition-colors text-sm"
+        className="w-full rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-700"
       >
         Check In Guest
       </button>
 
-      {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
-          <div className="bg-white p-6 rounded-lg shadow-xl w-full max-w-md relative">
+      {isOpen ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm">
+          <div className="relative w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
             <button
               onClick={() => setIsOpen(false)}
-              className="absolute top-4 right-4 text-gray-500 hover:text-gray-700"
+              className="absolute right-4 top-4 rounded-full p-1 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
             >
-              ✕
+              <X className="h-4 w-4" />
             </button>
-            <h2 className="text-2xl font-bold mb-4 text-gray-800">
-              Check-In: Room {room.room_number}
-            </h2>
 
-            {error && (
-              <div className="bg-red-100 text-red-700 p-3 rounded mb-4 text-sm font-semibold">
+            <div className="mb-5">
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-sky-600">
+                Front desk
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-slate-900">
+                Check in Room {room.room_number}
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Capture the guest’s details and start the stay in one step.
+              </p>
+            </div>
+
+            {error ? (
+              <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-700">
                 {error}
               </div>
-            )}
+            ) : null}
 
             <form action={handleSubmit} className="space-y-4">
               <input type="hidden" name="roomId" value={room.id} />
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Guest Name
+                <label className="mb-1.5 flex items-center gap-2 text-sm font-medium text-slate-700">
+                  <UserRound className="h-4 w-4 text-slate-400" />
+                  Guest name
                 </label>
                 <input
                   type="text"
                   name="guestName"
                   required
-                  className="w-full p-2 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="Alex Johnson"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Contact Details
+                <label className="mb-1.5 flex items-center gap-2 text-sm font-medium text-slate-700">
+                  <Phone className="h-4 w-4 text-slate-400" />
+                  Phone or contact
                 </label>
                 <input
                   type="text"
                   name="guestContact"
                   required
-                  className="w-full p-2 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500"
+                  placeholder="+1 555 0123"
+                  className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Check-in Date
+                  <label className="mb-1.5 flex items-center gap-2 text-sm font-medium text-slate-700">
+                    <CalendarDays className="h-4 w-4 text-slate-400" />
+                    Check-in date
                   </label>
                   <input
                     type="date"
                     name="checkInDate"
                     required
-                    min={new Date().toISOString().split("T")[0]}
-                    defaultValue={new Date().toISOString().split("T")[0]}
-                    className="w-full p-2 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm"
+                    min={today}
+                    defaultValue={today}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    Check-out Date
+                  <label className="mb-1.5 flex items-center gap-2 text-sm font-medium text-slate-700">
+                    <CalendarDays className="h-4 w-4 text-slate-400" />
+                    Expected check-out
                   </label>
                   <input
                     type="date"
                     name="checkOutDate"
                     required
-                    className="w-full p-2 border border-gray-300 rounded focus:ring-blue-500 focus:border-blue-500 text-sm"
+                    min={today}
+                    defaultValue={tomorrow}
+                    className="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm text-slate-900 outline-none transition focus:border-sky-500 focus:ring-2 focus:ring-sky-100"
                   />
                 </div>
               </div>
 
-              <button
-                type="submit"
-                disabled={isLoading}
-                className="w-full mt-4 p-3 font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors disabled:opacity-50"
-              >
-                {isLoading ? "Processing..." : "Confirm Check-In"}
-              </button>
+              <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setIsOpen(false)}
+                  className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={isLoading}
+                  className="rounded-xl bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-sky-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {isLoading ? "Checking in..." : "Confirm check-in"}
+                </button>
+              </div>
             </form>
           </div>
         </div>
-      )}
+      ) : null}
     </>
   );
 }
