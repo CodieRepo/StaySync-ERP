@@ -1,25 +1,36 @@
-'use server'
+"use server";
 
-import { createClient } from '@/lib/supabase/server'
-import { revalidatePath } from 'next/cache'
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+
+const allowedStatuses = new Set(["Available", "Occupied", "Dirty"]);
 
 export async function updateRoomStatus(roomId: number, newStatus: string) {
-  const supabase = await createClient()
+  const supabase = await createClient();
 
-  const { data: { user } } = await supabase.auth.getUser()
-  if (!user) throw new Error('Unauthorized')
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
 
-  // Execute the secure backend RPC instead of an unrestricted UPDATE
-  const { error } = await supabase.rpc('update_room_status', {
-    p_room_id: roomId,
-    p_new_status: newStatus
-  })
+  if (!user) throw new Error("Unauthorized");
 
-  if (error) {
-    console.error('Failed to update room:', error)
-    throw new Error('Failed to update room status')
+  if (!Number.isInteger(roomId) || roomId <= 0) {
+    throw new Error("Invalid room selected.");
   }
 
-  // Purge the Next.js Cache so the dashboard reflects the change
-  revalidatePath('/dashboard')
+  if (!allowedStatuses.has(newStatus)) {
+    throw new Error("Invalid room status requested.");
+  }
+
+  const { error } = await supabase.rpc("update_room_status", {
+    p_room_id: roomId,
+    p_new_status: newStatus,
+  });
+
+  if (error) {
+    console.error("Failed to update room:", error);
+    throw new Error(error.message || "Failed to update room status.");
+  }
+
+  revalidatePath("/dashboard");
 }

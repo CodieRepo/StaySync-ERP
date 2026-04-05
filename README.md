@@ -1,36 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StaySync ERP
 
-## Getting Started
+StaySync ERP is a hotel operations dashboard built with **Next.js 16**, **Supabase**, and **Tailwind CSS v4**. It supports staff login, room status tracking, guest check-in/check-out, and cleaner workflow updates.
 
-First, run the development server:
+---
+
+## Local setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create a local environment file:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+3. Add your Supabase values to `.env.local`:
+
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+   ```
+
+4. Start the app:
+   ```bash
+   npm run dev
+   ```
+
+Open `http://localhost:3000`.
+
+---
+
+## Supabase setup
+
+Apply the SQL files in `supabase/migrations/` in order:
+
+1. `0001_schema.sql`
+2. `0002_policies.sql`
+3. `0003_functions.sql`
+4. `0004_seed.sql`
+
+Optional seed data is also available in `supabase/seed.sql`.
+
+After creating staff users in Supabase Auth, assign roles in the `profiles` table such as:
+
+- `admin`
+- `receptionist`
+- `cleaner`
+
+---
+
+## Deploy to Vercel
+
+1. Push this repository to GitHub.
+2. Import the project into Vercel.
+3. Add these environment variables in **Project Settings → Environment Variables**:
+   - `NEXT_PUBLIC_SUPABASE_URL`
+   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+4. Deploy.
+
+Vercel will run:
+
+```bash
+npm run build
+```
+
+---
+
+## Smoke test after deployment
+
+Verify the deployed app can:
+
+- load the login screen
+- sign in with a real staff user
+- open the dashboard
+- check in a guest to an available room
+- check out an occupied room
+- mark a dirty room as available
+
+---
+
+## Scripts
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run build
+npm run start
+npm run lint
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
