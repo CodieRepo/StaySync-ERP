@@ -4,12 +4,28 @@
 -- Profile Auto-Creation trigger
 CREATE OR REPLACE FUNCTION public.handle_new_user() 
 RETURNS trigger AS $$
+DECLARE
+  normalized_role public.user_role;
 BEGIN
+  normalized_role := CASE lower(COALESCE(NULLIF(new.raw_user_meta_data->>'role', ''), 'receptionist'))
+    WHEN 'admin' THEN 'admin'::public.user_role
+    WHEN 'cleaner' THEN 'cleaner'::public.user_role
+    ELSE 'receptionist'::public.user_role
+  END;
+
   INSERT INTO public.profiles (id, name, role)
-  VALUES (new.id, COALESCE(new.raw_user_meta_data->>'name', 'User'), CAST(COALESCE(new.raw_user_meta_data->>'role', 'receptionist') AS user_role));
+  VALUES (
+    new.id,
+    COALESCE(NULLIF(new.raw_user_meta_data->>'name', ''), 'User'),
+    normalized_role
+  )
+  ON CONFLICT (id) DO UPDATE
+    SET name = EXCLUDED.name,
+        role = EXCLUDED.role;
+
   RETURN new;
 END;
-$$ LANGUAGE plpgsql SECURITY DEFINER;
+$$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = public;
 
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
