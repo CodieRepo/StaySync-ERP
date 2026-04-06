@@ -114,8 +114,17 @@ export default function RoomsGrid({
                   <CheckInModal room={room} />
                 ) : null}
 
+                {role === "admin" &&
+                room.status === "Occupied" &&
+                !room.activeBooking ? (
+                  <p className="w-full rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs font-medium text-amber-700">
+                    Room marked Occupied but has no active booking — fix via
+                    Supabase dashboard.
+                  </p>
+                ) : null}
+
                 {(role === "admin" || role === "manager" || role === "receptionist") &&
-                room.status === "Occupied" ? (
+                room.status === "Occupied" && room.activeBooking ? (
                   <>
                     <div className="min-w-45 flex-1">
                       <CheckOutModal
