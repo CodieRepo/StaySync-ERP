@@ -1,29 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
-import { getDashboardRoutes, normalizeRole, staffRoles } from "@/lib/dashboard";
+import { requireRoles } from "@/features/auth/server/permissions";
+import { getDashboardRoutes, staffRoles } from "@/lib/dashboard";
 
 export async function updateStaffRole(formData: FormData) {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    throw new Error("Unauthorized");
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  if (normalizeRole(profile?.role) !== "admin") {
-    throw new Error("Only admins can update staff roles.");
-  }
+  const { supabase, user } = await requireRoles(["admin"], "Only admins can update staff roles.");
 
   const targetId = String(formData.get("userId") ?? "").trim();
   const nextRole = String(formData.get("role") ?? "").trim();

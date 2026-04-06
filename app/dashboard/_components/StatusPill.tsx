@@ -19,7 +19,7 @@ export function getRoleClasses(role: UserRole) {
   switch (role) {
     case "admin":
       return "border-violet-200 bg-violet-50 text-violet-700";
-    case "cleaner":
+    case "manager":
       return "border-emerald-200 bg-emerald-50 text-emerald-700";
     default:
       return "border-sky-200 bg-sky-50 text-sky-700";
@@ -30,8 +30,8 @@ export function formatRoleLabel(role: UserRole) {
   switch (role) {
     case "admin":
       return "Admin";
-    case "cleaner":
-      return "Cleaner";
+    case "manager":
+      return "Manager";
     default:
       return "Receptionist";
   }

@@ -109,12 +109,12 @@ export default function RoomsGrid({
               </div>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                {(role === "admin" || role === "receptionist") &&
+                {(role === "admin" || role === "manager" || role === "receptionist") &&
                 room.status === "Available" ? (
                   <CheckInModal room={room} />
                 ) : null}
 
-                {(role === "admin" || role === "receptionist") &&
+                {(role === "admin" || role === "manager" || role === "receptionist") &&
                 room.status === "Occupied" ? (
                   <>
                     <div className="min-w-45 flex-1">
@@ -154,14 +154,12 @@ export default function RoomsGrid({
                       type="submit"
                       className="w-full rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700"
                     >
-                      {role === "cleaner"
-                        ? "Mark as cleaned"
-                        : "Mark room ready"}
+                      Mark room ready
                     </button>
                   </form>
                 ) : null}
 
-                {(role === "admin" || role === "receptionist") &&
+                {(role === "admin" || role === "manager" || role === "receptionist") &&
                 room.activeBooking?.guest ? (
                   <Link
                     href="/dashboard/guests"

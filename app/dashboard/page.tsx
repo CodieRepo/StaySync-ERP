@@ -1,4 +1,4 @@
-import { ArrowRight, BrushCleaning, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
 import MetricCards from "./_components/MetricCards";
 import RecentBookings from "./_components/RecentBookings";
 import RoomsGrid from "./_components/RoomsGrid";
@@ -19,24 +19,18 @@ export default async function DashboardPage() {
             Presentation dashboard
           </p>
           <h1 className="mt-3 text-3xl font-bold">
-            {viewer.role === "cleaner"
-              ? "Housekeeping room status"
-              : `${hotelName} operations overview`}
+            {`${hotelName} operations overview`}
           </h1>
           <p className="mt-3 max-w-2xl text-sm text-slate-300">
-            {viewer.role === "cleaner"
-              ? "Focus on dirty rooms first, confirm room readiness, and keep housekeeping moving smoothly for the next arrivals."
-              : "Track live room availability, current guests, and front-desk activity from a polished admin view built for tomorrow’s demo."}
+            {
+              "Track live room availability, current guests, and front-desk activity from a polished SaaS dashboard."
+            }
           </p>
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm shadow-slate-200/60">
           <div className="mb-4 inline-flex rounded-xl bg-amber-50 p-2 text-amber-700">
-            {viewer.role === "cleaner" ? (
-              <BrushCleaning className="h-5 w-5" />
-            ) : (
-              <Sparkles className="h-5 w-5" />
-            )}
+            <Sparkles className="h-5 w-5" />
           </div>
           <h2 className="text-lg font-semibold text-slate-900">
             Today&apos;s focus
@@ -66,47 +60,38 @@ export default async function DashboardPage() {
 
       <MetricCards metrics={metrics} />
 
-      {viewer.role === "cleaner" ? (
+      <div className="grid gap-6 2xl:grid-cols-[1.35fr_0.9fr]">
         <RoomsGrid
-          rooms={dirtyRooms}
+          rooms={rooms}
           role={viewer.role}
-          title="Cleaning queue"
-          description="Dirty rooms are prioritized here so housekeeping can move them back to Available quickly."
+          title="Live room board"
+          description="Available rooms can be checked in instantly, while occupied rooms surface guest and stay details for the front desk."
         />
-      ) : (
-        <div className="grid gap-6 2xl:grid-cols-[1.35fr_0.9fr]">
-          <RoomsGrid
-            rooms={rooms}
-            role={viewer.role}
-            title="Live room board"
-            description="Available rooms can be checked in instantly, while occupied rooms surface guest and stay details for the front desk."
-          />
 
-          <div className="space-y-6">
-            <RecentBookings bookings={recentBookings} />
+        <div className="space-y-6">
+          <RecentBookings bookings={recentBookings} />
 
-            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/60">
-              <div className="mb-3 flex items-center gap-2 text-slate-900">
-                <ArrowRight className="h-4 w-4 text-sky-600" />
-                <h2 className="text-lg font-semibold">Demo talking points</h2>
-              </div>
-              <ul className="space-y-3 text-sm text-slate-600">
-                <li>
-                  • Check in a guest to any available room from the room board.
-                </li>
-                <li>
-                  • Check out an occupied room and show it move into the
-                  cleaning queue.
-                </li>
-                <li>
-                  • Open Bookings and Guests from the sidebar to review current
-                  activity.
-                </li>
-              </ul>
-            </section>
-          </div>
+          <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/60">
+            <div className="mb-3 flex items-center gap-2 text-slate-900">
+              <ArrowRight className="h-4 w-4 text-sky-600" />
+              <h2 className="text-lg font-semibold">Demo talking points</h2>
+            </div>
+            <ul className="space-y-3 text-sm text-slate-600">
+              <li>
+                • Check in a guest to any available room from the room board.
+              </li>
+              <li>
+                • Check out an occupied room and show it move into the cleaning
+                workflow.
+              </li>
+              <li>
+                • Open Bookings and Guests from the sidebar to review current
+                activity.
+              </li>
+            </ul>
+          </section>
         </div>
-      )}
+      </div>
     </div>
   );
 }

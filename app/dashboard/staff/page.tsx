@@ -7,7 +7,7 @@ import {
   getRoleClasses,
 } from "../_components/StatusPill";
 
-const roleFilters = ["all", "admin", "receptionist", "cleaner"] as const;
+const roleFilters = ["all", "admin", "manager", "receptionist"] as const;
 
 export default async function StaffPage({
   searchParams,
@@ -115,8 +115,8 @@ export default async function StaffPage({
                       className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900 outline-none focus:border-sky-500"
                     >
                       <option value="admin">Admin</option>
+                      <option value="manager">Manager</option>
                       <option value="receptionist">Receptionist</option>
-                      <option value="cleaner">Cleaner</option>
                     </select>
                     <button
                       type="submit"

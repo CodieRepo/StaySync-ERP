@@ -50,7 +50,8 @@ export default async function LoginPage({
                 <div>
                   <p className="font-semibold">Housekeeping queue</p>
                   <p className="text-sm text-slate-400">
-                    Give cleaners a simplified, role-safe room status view.
+                    Give managers and front desk teams role-safe access by
+                    default.
                   </p>
                 </div>
               </div>

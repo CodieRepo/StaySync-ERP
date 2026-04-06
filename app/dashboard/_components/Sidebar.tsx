@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BedDouble,
-  BrushCleaning,
   ClipboardList,
   LayoutDashboard,
   Settings2,
@@ -34,13 +33,12 @@ const navItemsByRole: Record<UserRole, NavItem[]> = {
     { href: "/dashboard/bookings", label: "Bookings", icon: ClipboardList },
     { href: "/dashboard/guests", label: "Guests", icon: Users },
   ],
-  cleaner: [
-    { href: "/dashboard", label: "Room Status", icon: LayoutDashboard },
-    {
-      href: "/dashboard/cleaning",
-      label: "Cleaning Queue",
-      icon: BrushCleaning,
-    },
+  manager: [
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/dashboard/rooms", label: "Rooms", icon: BedDouble },
+    { href: "/dashboard/bookings", label: "Bookings", icon: ClipboardList },
+    { href: "/dashboard/guests", label: "Guests", icon: Users },
+    { href: "/dashboard/settings", label: "Settings", icon: Settings2 },
   ],
 };
 

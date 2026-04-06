@@ -1,8 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createClient } from "@/lib/supabase/server";
-import { getDashboardRoutes, normalizeRole } from "@/lib/dashboard";
+import { requireRoles } from "@/features/auth/server/permissions";
+import { getDashboardRoutes } from "@/lib/dashboard";
 
 function requireText(value: FormDataEntryValue | null, label: string) {
   const text = String(value ?? "").trim();
@@ -15,31 +15,12 @@ function requireText(value: FormDataEntryValue | null, label: string) {
 }
 
 async function requireFrontDeskRole() {
-  const supabase = await createClient();
+  const { supabase, user } = await requireRoles(
+    ["admin", "manager", "receptionist"],
+    "Only receptionists, managers, and admins can manage check-ins and check-outs.",
+  );
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    throw new Error("Unauthorized");
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
-  const role = normalizeRole(profile?.role);
-
-  if (role !== "admin" && role !== "receptionist") {
-    throw new Error(
-      "Only receptionists and admins can manage check-ins and check-outs.",
-    );
-  }
-
-  return { supabase, userId: user.id, role };
+  return { supabase, userId: user.id, role: user.role };
 }
 
 function revalidateDashboardViews() {

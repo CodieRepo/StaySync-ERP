@@ -1,9 +1,14 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import {
+  appRoles,
+  normalizeAppRole,
+  type AppRole,
+} from "@/features/auth/types";
 
-export const staffRoles = ["admin", "receptionist", "cleaner"] as const;
+export const staffRoles = appRoles;
 
-export type UserRole = (typeof staffRoles)[number];
+export type UserRole = AppRole;
 
 export type ViewerProfile = {
   id: string;
@@ -68,7 +73,6 @@ const dashboardRoutes = [
   "/dashboard/guests",
   "/dashboard/staff",
   "/dashboard/settings",
-  "/dashboard/cleaning",
 ] as const;
 
 export function getDashboardRoutes() {
@@ -76,11 +80,7 @@ export function getDashboardRoutes() {
 }
 
 export function normalizeRole(role: string | null | undefined): UserRole {
-  if (role === "admin" || role === "cleaner") {
-    return role;
-  }
-
-  return "receptionist";
+  return normalizeAppRole(role);
 }
 
 export function requireRole(role: UserRole, allowedRoles: UserRole[]) {
@@ -307,7 +307,7 @@ export async function getDashboardOverview() {
 export async function getBookingsPageData(statusFilter: string) {
   const { supabase, viewer, hotelName, hotelEmail } =
     await getDashboardShellData();
-  requireRole(viewer.role, ["admin", "receptionist"]);
+  requireRole(viewer.role, ["admin", "manager", "receptionist"]);
 
   let query = supabase
     .from("bookings")
@@ -338,7 +338,7 @@ export async function getBookingsPageData(statusFilter: string) {
 export async function getGuestsPageData() {
   const { supabase, viewer, hotelName, hotelEmail } =
     await getDashboardShellData();
-  requireRole(viewer.role, ["admin", "receptionist"]);
+  requireRole(viewer.role, ["admin", "manager", "receptionist"]);
 
   const { data, error } = await supabase
     .from("guests")

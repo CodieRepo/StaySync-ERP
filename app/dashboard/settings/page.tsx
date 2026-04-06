@@ -56,8 +56,8 @@ export default async function SettingsPage() {
               check-in, check-out, room and guest operations.
             </li>
             <li>
-              <span className="font-semibold text-slate-900">Cleaner:</span>{" "}
-              room status and cleaning queue only.
+              <span className="font-semibold text-slate-900">Manager:</span>{" "}
+              performance oversight, reports, and operational coordination.
             </li>
           </ul>
         </div>
